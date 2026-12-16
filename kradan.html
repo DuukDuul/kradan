@@ -8,6 +8,8 @@
 <link rel="manifest" href="kradan.webmanifest">
 <link rel="icon" href="kradan-192.png" type="image/png">
 <link rel="apple-touch-icon" href="kradan-192.png">
+<meta name="apple-mobile-web-app-title" content="Kradan">
+<script src="./kradan-cloud.js" defer></script>
 <style>
 /* ---- design tokens ---- */
 :root{
@@ -1220,7 +1222,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     <section id="taskWidget" class="ui" aria-labelledby="widgetTitle" hidden>
       <div class="workspace-view">
         <div class="workspace-title"><h2 id="widgetTitle">Tasks widget</h2><button type="button" class="btn" id="widgetCanvas">Back to board</button></div>
-        <label class="widget-controls">Board <select id="widgetBoard" aria-label="Filter tasks by board"></select></label>
+        <div class="widget-controls"><label for="widgetBoard">Board</label><select id="widgetBoard" aria-label="Filter tasks by board"></select><button type="button" class="btn" id="widgetPin">Pin plan</button><button type="button" class="btn" id="widgetLink">Widget link</button></div>
         <div class="widget-sheet"><div class="widget-head"><h3>Open tasks</h3><span id="widgetCount" aria-live="polite"></span></div><div id="widgetList"></div><button type="button" id="widgetCapture" class="btn primary">+ Quick capture</button></div>
       </div>
     </section>
@@ -1729,6 +1731,7 @@ async function persistNow() {
     if (wasFailed) updateStorageUi();
     if (tab.channel) tab.channel.postMessage({type: 'saved'});
     if (!store.dirty.size) setStatus(idleStatusText());
+    scheduleCloudSync();
   } catch (err) {
     console.warn('Save failed', err);
     dirtyIds.forEach(id => store.dirty.add(id));
@@ -1783,7 +1786,7 @@ function showStorageMenu() {
     items.push({label: store.mode === 'needs-permission' ? 'Reconnect folder' : store.mode === 'folder' ? 'Change folder' : 'Connect folder',
       fn: store.mode === 'needs-permission' ? reconnectFolder : connectFolder});
   }
-  items.push({label: 'Export backup', fn: () => exportBackup()}, {label: 'Import backup', fn: () => $('#importFile').click()});
+  items.push({label: 'Cloud sync', fn: showCloudSync}, {label: 'Export backup', fn: () => exportBackup()}, {label: 'Import backup', fn: () => $('#importFile').click()});
   showMenu($('#storageChip'), items, true);
 }
 
@@ -5772,7 +5775,9 @@ window.addEventListener('resize', dockBars);
 /* ------------------------------------------------------ export / import */
 function exportBackup() {
   flushSave();
-  const data = {version: 1, workspace, boards: workspace.boards.map(m => boards.get(m.id))};
+  downloadBackup({version: 1, workspace, boards: workspace.boards.map(m => boards.get(m.id))});
+}
+function downloadBackup(data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const now = new Date(), pad = n => String(n).padStart(2, '0');
   const a = document.createElement('a');
@@ -5802,6 +5807,199 @@ async function importBackup(file) {
   await flushSave();
 }
 $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); });
+
+/* -------------------------------------------------------------- cloud sync */
+const cloudSync = {session: null, busy: false, timer: null, message: ''};
+const cloudLinkKey = 'cloud:link';
+const cloudBackupKey = 'cloud:backup';
+
+function cloudPayload() {
+  const {lastBoardId, ...data} = workspace;
+  return {version: 1, workspace: data, boards: workspace.boards.map(meta => {
+    const {view, ...content} = boards.get(meta.id);
+    return content;
+  })};
+}
+function cloudText(payload) {
+  return JSON.stringify(payload, (_, value) => value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+}
+async function cloudHash(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function cloudCanSync() {
+  return tab.writer && store.mode === 'browser' && !store.dir && !store.failed && !store.damaged.size && !store.stub.size && !editingId && !pageEditing;
+}
+function scheduleCloudSync() {
+  if (!cloudSync.session || document.hidden) return;
+  clearTimeout(cloudSync.timer);
+  cloudSync.timer = setTimeout(() => syncCloudWorkspace(), 1400);
+}
+
+async function pullCloudWorkspace(remote, originalText, link, keepBackup) {
+  const payload = remote.payload;
+  if (payload?.version !== 1 || !Array.isArray(payload.workspace?.boards) || !Array.isArray(payload.boards)) {
+    throw new Error('The cloud copy uses an unsupported backup format.');
+  }
+  const byId = new Map(payload.boards.map(value => [value.id, value]));
+  const metaIds = new Set(payload.workspace.boards.map(meta => meta.id));
+  if (byId.size !== payload.boards.length || metaIds.size !== payload.workspace.boards.length ||
+      byId.size !== metaIds.size || [...metaIds].some(id => !byId.has(id))) {
+    throw new Error('The cloud copy is missing board data.');
+  }
+  const nextWorkspace = {...payload.workspace, lastBoardId: workspace.lastBoardId};
+  const list = nextWorkspace.boards.map(meta => normalizeBoard({...byId.get(meta.id), view: boards.get(meta.id)?.view}, meta));
+  link.hash = await cloudHash(cloudText({version: 1, workspace: payload.workspace, boards: list.map(({view, ...content}) => content)}));
+  await flushSave();
+  if (!cloudCanSync() || cloudText(cloudPayload()) !== originalText) return 'The local board changed. Sync again.';
+
+  const oldIds = [...boards.keys()];
+  const showPlan = (!taskWidget.hidden && followsPinnedPlan) || (keepBackup && isHomeLaunch());
+  const app = $('#app');
+  app.inert = true;
+  try {
+    await idbRequest('readwrite', entries => {
+      if (keepBackup) entries.put(JSON.parse(originalText), cloudBackupKey);
+      oldIds.filter(id => !byId.has(id)).forEach(id => entries.delete('board:' + id));
+      list.forEach(value => entries.put(value, 'board:' + value.id));
+      entries.put(nextWorkspace, 'workspace');
+      entries.put(link, cloudLinkKey);
+    });
+    applyLoaded({ws: nextWorkspace, list});
+    backStack.length = 0;
+    openBoard(pickStartBoardId());
+    if (showPlan) showPinnedPlan();
+    if (tab.channel) tab.channel.postMessage({type: 'saved'});
+    return 'Cloud boards loaded';
+  } finally { app.inert = false; }
+}
+
+async function syncCloudWorkspace(interactive = false) {
+  if (!cloudSync.session || cloudSync.busy) return;
+  if (!cloudCanSync()) {
+    if (interactive) toast('Finish editing and use browser storage before syncing.');
+    return;
+  }
+  cloudSync.busy = true;
+  try {
+    const service = window.KradanCloud;
+    const userId = cloudSync.session.user.id;
+    const owner = `${service.projectUrl}/${userId}`;
+    const savedLink = await idbGet(cloudLinkKey);
+    const link = savedLink?.owner === owner ? savedLink : null;
+    if (!interactive && !link) return;
+    await flushSave();
+    if (!cloudCanSync()) return;
+    const payload = cloudPayload();
+    const text = cloudText(payload);
+    const hash = await cloudHash(text);
+    const changedLocally = hash !== link?.hash;
+    const remote = await service.getWorkspace(userId, link?.revision);
+    if (remote && hash === await cloudHash(cloudText(remote.payload))) {
+      await idbSet(cloudLinkKey, {owner, revision: remote.revision, hash});
+      cloudSync.message = 'Synced with the cloud';
+    } else if (remote && !changedLocally) {
+      cloudSync.message = await pullCloudWorkspace(remote, text, {owner, revision: remote.revision}, false);
+    } else if (remote) {
+      cloudSync.message = link ? 'This device and the cloud both have edits' : 'A cloud copy is available';
+      if (interactive) {
+        const actions = [{label: 'Cancel', value: null}];
+        if (link) actions.push({label: 'Use this device', value: 'local'});
+        actions.push({label: 'Load cloud copy', value: 'cloud', primary: true});
+        const choice = await openModal(link ? 'Both devices have edits' : 'Load cloud boards?', '<p>The copy you set aside will be saved as a downloadable backup on this device.</p>', actions);
+        if (choice === 'cloud') cloudSync.message = await pullCloudWorkspace(remote, text, {owner, revision: remote.revision}, true);
+        if (choice === 'local' && cloudCanSync() && cloudText(cloudPayload()) === text) {
+          await idbSet(cloudBackupKey, remote.payload);
+          const revision = await service.saveWorkspace(userId, payload, remote.revision);
+          if (revision) await idbSet(cloudLinkKey, {owner, revision, hash});
+          cloudSync.message = revision ? 'Synced with the cloud' : 'The cloud copy changed. Open Cloud sync to review it.';
+        }
+      }
+    } else if (changedLocally) {
+      if (!link && !await confirmDialog('Upload these boards to your private Kradan account and enable sync on this device?', 'Enable sync')) return;
+      if (!cloudCanSync() || cloudText(cloudPayload()) !== text) {
+        if (interactive) toast('The local board changed. Sync again.');
+        return;
+      }
+      const revision = await service.saveWorkspace(userId, payload, link?.revision ?? null);
+      if (!revision) {
+        cloudSync.message = 'The cloud copy changed. Open Cloud sync to review it.';
+      } else {
+        await idbSet(cloudLinkKey, {owner, revision, hash});
+        cloudSync.message = 'Synced with the cloud';
+      }
+    } else cloudSync.message = 'Synced with the cloud';
+    if (interactive && cloudSync.message) toast(cloudSync.message);
+  } catch (error) {
+    cloudSync.message = 'Cloud sync unavailable. Your edits are saved on this device.';
+    console.warn('Kradan cloud sync:', error.message);
+    if (interactive) toast(cloudSync.message);
+  } finally { cloudSync.busy = false; }
+}
+
+async function showCloudSync() {
+  setPhoneDrawer(false);
+  const service = window.KradanCloud;
+  if (!service?.configured || !isSecureContext) {
+    await openModal('Cloud sync', '<p>Cloud sync needs a Supabase project and an HTTPS site.</p>', [{label: 'Close', value: null, primary: true}]);
+    return;
+  }
+  if (!tab.writer || store.mode !== 'browser' || store.dir) {
+    toast('Cloud sync uses the browser workspace in the main editing tab.');
+    return;
+  }
+  try {
+    cloudSync.session = await service.getSession();
+    if (!cloudSync.session) {
+      let email, password;
+      const submit = await openModal('Sign in to Kradan', '<p><label>Email <input type="email" autocomplete="username" required></label></p><p><label>Password <input type="password" autocomplete="current-password" required></label></p>', [
+        {label: 'Cancel', value: null}, {label: 'Sign in', value: 'signin', primary: true, validate: () => {
+          const emailField = $('#modal input[type=email]');
+          const passwordField = $('#modal input[type=password]');
+          if (!emailField.reportValidity() || !passwordField.reportValidity()) return false;
+          email = emailField.value.trim();
+          password = passwordField.value;
+          passwordField.value = '';
+          return true;
+        }}
+      ]);
+      if (!submit) return;
+      cloudSync.session = await service.signIn(email, password);
+      await syncCloudWorkspace(true);
+      return;
+    }
+    const backup = await idbGet(cloudBackupKey);
+    const actions = [{label: 'Close', value: null}, {label: 'Sign out', value: 'signout'}];
+    if (backup) actions.push({label: 'Download local backup', value: 'backup'});
+    actions.push({label: 'Sync now', value: 'sync', primary: true});
+    const choice = await openModal('Cloud sync', `<p>${escapeHtml(cloudSync.session.user.email || '')}</p><p>${escapeHtml(cloudSync.message || 'Use the same account on both devices.')}</p>`, actions);
+    if (choice === 'sync') await syncCloudWorkspace(true);
+    if (choice === 'backup') downloadBackup(backup);
+    if (choice === 'signout' && !cloudSync.busy) {
+      await service.signOut();
+      cloudSync.session = null;
+      cloudSync.message = '';
+      toast('Signed out. Local boards are still available.');
+    }
+  } catch (error) {
+    console.warn('Kradan cloud sign-in:', error.message);
+    toast(error.message || 'Cloud sync is unavailable.');
+  }
+}
+
+async function resumeCloudSync() {
+  try { cloudSync.session = await window.KradanCloud.getSession(); }
+  catch (error) { console.warn('Kradan cloud session:', error.message); }
+  scheduleCloudSync();
+}
+function startCloudSync() {
+  if (!window.KradanCloud?.configured || !isSecureContext) return;
+  if (navigator.onLine) resumeCloudSync();
+  window.addEventListener('online', resumeCloudSync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) resumeCloudSync(); });
+  setInterval(() => { if (!document.hidden && navigator.onLine) scheduleCloudSync(); }, 20000);
+}
 
 /* ------------------------------------------------------------ backlinks */
 const firstLineOf = text => (text.split('\n').find(l => l.trim()) || '').trim();
@@ -6464,6 +6662,19 @@ taskPanel.addEventListener('keydown', e => {
 
 /* ----------------------------------------------------------- Tasks widget */
 let widgetBoard = localStorage.getItem('kradan_widget_board') || '', widgetEntries = [], widgetOptions = '', widgetMarkup = '';
+let followsPinnedPlan = false;
+function canOpenWidgetBoard(id) {
+  return !!id && metaChainLive(boardMeta(id)) && boards.has(id) && !store.damaged.has(id);
+}
+function isHomeLaunch(params = new URLSearchParams(location.search)) {
+  return params.get('launch') === 'home' || navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+}
+function showPinnedPlan() {
+  if (!canOpenWidgetBoard(workspace.pinnedPlanId)) return;
+  followsPinnedPlan = true;
+  widgetBoard = workspace.pinnedPlanId;
+  setTaskWidget(true);
+}
 function setTaskWidget(open) {
   if (open && (!board || presenting)) return;
   taskWidget.hidden = !open;
@@ -6473,26 +6684,35 @@ function setTaskWidget(open) {
     stopEdit(); stopPageEdit(); closeGraph(); closeFind();
     renderTaskWidget();
     $('#widgetBoard').focus();
-  } else dockBars();
+  } else { followsPinnedPlan = false; dockBars(); }
 }
 
 function renderTaskWidget() {
   if (taskWidget.hidden || !board) return;
   const select = $('#widgetBoard');
   const metas = searchableMetas().filter(meta => boards.has(meta.id) && !store.damaged.has(meta.id)).sort(byName);
-  if (widgetBoard && !metas.some(meta => meta.id === widgetBoard)) widgetBoard = '';
-  const options = '<option value="">All boards</option>' + metas.map(meta => `<option value="${escapeHtml(meta.id)}">${escapeHtml(boardPath(meta.id))}</option>`).join('');
+  const unavailable = !!widgetBoard && !metas.some(meta => meta.id === widgetBoard);
+  const unavailableOption = unavailable ? `<option value="${escapeHtml(widgetBoard)}" disabled>Board unavailable</option>` : '';
+  const options = '<option value="">All boards</option>' + unavailableOption + metas.map(meta => `<option value="${escapeHtml(meta.id)}">${escapeHtml(boardPath(meta.id))}</option>`).join('');
   if (options !== widgetOptions) { widgetOptions = options; select.innerHTML = options; }
   if (select.value !== widgetBoard) select.value = widgetBoard;
-  const entries = groupDatedTasks(collectOpenTasks(widgetBoard)).flatMap(group => group.tasks);
+  const entries = unavailable ? [] : groupDatedTasks(collectOpenTasks(widgetBoard)).flatMap(group => group.tasks);
   widgetEntries = entries.slice(0, 3);
   $('#widgetCount').textContent = String(entries.length);
   $('#widgetCapture').disabled = !tab.writer;
-  const markup = widgetEntries.map((task, i) => taskRow(task, i, {boardName:true})).join('') || '<p class="task-empty">No open tasks in this view.</p>';
+  const pinned = !!widgetBoard && widgetBoard === workspace.pinnedPlanId;
+  $('#widgetPin').disabled = unavailable || !widgetBoard || !tab.writer;
+  $('#widgetPin').setAttribute('aria-pressed', String(pinned));
+  $('#widgetPin').textContent = pinned ? 'Unpin plan' : 'Pin plan';
+  $('#widgetLink').disabled = unavailable;
+  $('#widgetCanvas').textContent = widgetBoard && !unavailable ? 'Open board' : 'Back to board';
+  const emptyMessage = unavailable ? 'This board is unavailable in this browser.' : 'No open tasks in this view.';
+  const markup = widgetEntries.map((task, i) => taskRow(task, i, {boardName: !widgetBoard})).join('') || `<p class="task-empty">${emptyMessage}</p>`;
   if (widgetMarkup !== markup) { widgetMarkup = markup; $('#widgetList').innerHTML = markup; }
 }
 
 $('#widgetBoard').addEventListener('change', event => {
+  followsPinnedPlan = false;
   widgetBoard = event.target.value;
   localStorage.setItem('kradan_widget_board', widgetBoard);
   renderTaskWidget();
@@ -6505,7 +6725,21 @@ $('#widgetList').addEventListener('click', event => {
   else { completeOpenTask(task); $('#widgetList .task-done:not(:disabled), #widgetCapture:not(:disabled)')?.focus(); }
 });
 $('#widgetCapture').addEventListener('click', openQuickCapture);
-$('#widgetCanvas').addEventListener('click', () => { setTaskWidget(false); $('#btnPalette').focus(); });
+$('#widgetLink').addEventListener('click', openWidgetLink);
+$('#widgetPin').addEventListener('click', () => {
+  if (!tab.writer || !canOpenWidgetBoard(widgetBoard)) return;
+  const pinned = workspace.pinnedPlanId === widgetBoard;
+  workspace.pinnedPlanId = pinned ? null : widgetBoard;
+  followsPinnedPlan = !pinned;
+  markDirty();
+  renderTaskWidget();
+  toast(pinned ? 'Plan unpinned' : 'Pinned for the installed app');
+});
+$('#widgetCanvas').addEventListener('click', () => {
+  setTaskWidget(false);
+  if (canOpenWidgetBoard(widgetBoard) && board.id !== widgetBoard) openBoardUi(widgetBoard);
+  $('#btnPalette').focus();
+});
 [boardOutline, taskWidget].forEach(panel => panel.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     event.stopPropagation();
@@ -6517,8 +6751,10 @@ $('#widgetCanvas').addEventListener('click', () => { setTaskWidget(false); $('#b
 function openWidgetLink() {
   const url = new URL(location.href);
   url.search = '?view=widget';
+  if (canOpenWidgetBoard(widgetBoard)) url.searchParams.set('board', widgetBoard);
   url.hash = '';
-  openModal('Tasks widget link', `<input type="url" aria-label="Tasks widget link" readonly value="${escapeHtml(url.href)}" style="width:100%;font:inherit;padding:6px">`, [{label:'Close', value:null, primary:true}]);
+  const title = url.searchParams.has('board') ? `Widget link for ${boardPath(widgetBoard)}` : 'Tasks widget link';
+  openModal(title, `<p>This view opens on devices that have the board data.</p><input type="url" aria-label="Tasks widget link" readonly value="${escapeHtml(url.href)}" style="width:100%;font:inherit;padding:6px">`, [{label:'Close', value:null, primary:true}]);
   const field = $('#modal input');
   field.focus(); field.select();
 }
@@ -10036,9 +10272,14 @@ async function init() {
   updateStorageUi();
   syncViewMenu();
   if (!tab.writer) setReadOnly(true);
-  const launchView = new URLSearchParams(location.search).get('view');
-  if (launchView === 'widget') setTaskWidget(true);
+  const launchParams = new URLSearchParams(location.search);
+  const launchView = launchParams.get('view');
+  if (launchView === 'widget') {
+    if (launchParams.has('board')) widgetBoard = launchParams.get('board');
+    setTaskWidget(true);
+  }
   else if (launchView === 'capture') openQuickCapture();
+  else if (isHomeLaunch(launchParams)) showPinnedPlan();
   flushSave();
   if (!phoneLayout.matches) setTimeout(() => startCoach(false), 500);
 }
@@ -10187,6 +10428,10 @@ const labelObserver = new ResizeObserver(() => {
 });
 labelObserver.observe($('#main')); labelObserver.observe($('#sidebar'));
 window.__freeform.ready = init();
+document.addEventListener('DOMContentLoaded', () => window.__freeform.ready.then(startCloudSync), {once: true});
+if (isSecureContext && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./kradan-sw.js').catch(error => console.warn('Offline app unavailable', error));
+}
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@
   "name": "Kradan",
   "short_name": "Kradan",
   "description": "A visual workspace for ideas, boards, and checklists.",
-  "start_url": "./kradan.html",
+  "start_url": "./kradan.html?launch=home",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#14223a",
@@ -13,7 +13,7 @@
     {"src": "./kradan-512.png", "sizes": "512x512", "type": "image/png"}
   ],
   "shortcuts": [
-    {"name":"Open Tasks widget", "short_name":"Open Tasks", "url":"./kradan.html?view=widget"},
+    {"name":"Pinned plan", "short_name":"Pinned plan", "url":"./kradan.html?launch=home"},
     {"name":"Quick capture", "url":"./kradan.html?view=capture"}
   ]
 }
