@@ -13,7 +13,7 @@
     {"src": "./kradan-512.png", "sizes": "512x512", "type": "image/png"}
   ],
   "shortcuts": [
-    {"name":"Pinned plan", "short_name":"Pinned plan", "url":"./kradan.html?launch=home"},
-    {"name":"Quick capture", "url":"./kradan.html?view=capture"}
+    {"name":"Pinned Phone Tasks", "short_name":"Phone Tasks", "url":"./kradan.html?launch=home"},
+    {"name":"Capture to Inbox", "url":"./kradan.html?view=capture"}
   ]
 }

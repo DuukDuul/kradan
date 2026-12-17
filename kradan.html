@@ -1160,27 +1160,27 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     <div class="tagline">Think freely, like paper</div>
     <div class="sb-search"><input id="searchInput" type="text" placeholder="Search" autocomplete="off" spellcheck="false"><kbd class="khint" id="searchHint">Ctrl+K</kbd></div>
     <div class="sb-tools">
-      <button class="iconbtn" id="btnToday" title="Today's note (Ctrl+Shift+D)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lbl">Today</span></button>
-      <button class="iconbtn" id="btnGraph" title="Graph view (Ctrl+G)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 8l7.4.5M7.5 9l3.5 7M16.8 10l-3.7 6.5"/></svg><span class="lbl">Graph</span></button>
+      <button class="iconbtn" id="btnToday" title="Daily Note (Ctrl+Shift+D)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lbl">Daily Note</span></button>
+      <button class="iconbtn" id="btnGraph" title="Board Map (Ctrl+G)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 8l7.4.5M7.5 9l3.5 7M16.8 10l-3.7 6.5"/></svg><span class="lbl">Board Map</span></button>
       <button class="iconbtn" id="btnTrash" title="Trash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="lbl">Trash</span><span class="badge" id="trashBadge">0</span></button>
       <span class="grow"></span>
       <button class="btn primary" id="btnNew">+ New <span class="caretdown">&#9662;</span></button>
     </div>
-    <div class="workspace-shortcuts"><button type="button" class="btn" id="btnInbox">Inbox</button><button type="button" class="btn" id="btnMyDay" aria-controls="myDay" aria-expanded="false">My Day</button></div>
+    <div class="workspace-shortcuts"><button type="button" class="btn" id="btnInbox">Inbox</button><button type="button" class="btn" id="btnMyDay" aria-controls="myDay" aria-expanded="false">Today's Plan</button></div>
     <div id="sbBody"></div>
     <div class="sb-foot">
-      <div class="chip-status" id="storageChip" role="button" tabindex="0"><span class="sdot"></span><span id="storageText">Saved in browser</span><span class="chip-act" id="btnSaveToFolder" role="button" tabindex="0">Connect folder</span><span class="chip-act" id="btnReconnect" role="button" tabindex="0">Reconnect</span></div>
+      <div class="chip-status" id="storageChip" role="button" tabindex="0" title="Saved in browser"><span class="sdot"></span><span>Sync &amp; Backup</span><span class="chip-act" id="btnSaveToFolder" role="button" tabindex="0">Connect folder</span><span class="chip-act" id="btnReconnect" role="button" tabindex="0">Reconnect</span></div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <input type="file" id="mdImportFile" accept=".md,.markdown,text/markdown" multiple hidden>
     </div>
     <div id="sbResize" title="Drag to resize"></div>
   </aside>
   <div id="main">
-    <section id="boardOutline" class="ui" aria-label="Board list" hidden></section>
+    <section id="boardOutline" class="ui" aria-label="Card List" hidden></section>
     <section id="boardTable" class="ui" aria-labelledby="boardTableTitle" hidden>
       <div class="workspace-view">
-        <div class="workspace-title"><div><p id="tableBoardName" class="table-heading"></p><h2 id="boardTableTitle">Board table</h2></div>
-          <div class="table-actions"><button type="button" class="btn primary" id="tableAddField">+ Add field</button><button type="button" class="btn" id="tableKanban">Kanban</button><button type="button" class="btn" id="tableCanvas">Canvas</button></div>
+        <div class="workspace-title"><div><p id="tableBoardName" class="table-heading"></p><h2 id="boardTableTitle">Card Table</h2></div>
+          <div class="table-actions"><button type="button" class="btn primary" id="tableAddField">+ Add field</button><button type="button" class="btn" id="tableKanban">Kanban Board</button><button type="button" class="btn" id="tableCanvas">Canvas</button></div>
         </div>
         <div class="table-controls" id="tableControls"></div>
         <p class="table-results" id="tableCount" role="status"></p>
@@ -1189,7 +1189,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     </section>
     <section id="boardKanban" class="ui" aria-labelledby="boardKanbanTitle" hidden>
       <div class="workspace-view">
-        <div class="workspace-title"><div><p id="kanbanBoardName" class="table-heading"></p><h2 id="boardKanbanTitle">Kanban</h2></div>
+        <div class="workspace-title"><div><p id="kanbanBoardName" class="table-heading"></p><h2 id="boardKanbanTitle">Kanban Board</h2></div>
           <div class="table-actions"><button type="button" class="btn" id="kanbanTable">Table</button><button type="button" class="btn" id="kanbanCanvas">Canvas</button></div>
         </div>
         <div class="table-controls kanban-settings" id="kanbanControls" hidden></div>
@@ -1199,7 +1199,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     </section>
     <section id="taskCalendar" class="ui" aria-labelledby="calendarTitle" hidden>
       <div class="workspace-view">
-        <div class="workspace-title"><h2 id="calendarTitle">Calendar</h2><div class="table-actions"><button type="button" class="btn" id="calendarTasks">Open Tasks</button><button type="button" class="btn" id="calendarCanvas">Back to board</button></div></div>
+        <div class="workspace-title"><h2 id="calendarTitle">Task Calendar</h2><div class="table-actions"><button type="button" class="btn" id="calendarTasks">Task List</button><button type="button" class="btn" id="calendarCanvas">Back to board</button></div></div>
         <div class="calendar-toolbar">
           <div class="calendar-navigation" aria-label="Month navigation" role="group">
             <button type="button" class="iconbtn" id="calendarPrev" aria-label="Previous month">‹</button><h3 id="calendarMonth" aria-live="polite"></h3><button type="button" class="iconbtn" id="calendarNext" aria-label="Next month">›</button>
@@ -1213,17 +1213,17 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     </section>
     <section id="myDay" class="ui" aria-labelledby="myDayTitle" hidden>
       <div class="workspace-view">
-        <div class="workspace-title"><div><h2 id="myDayTitle">My Day</h2><p class="day-summary" id="myDaySummary" role="status"></p></div>
-          <div class="task-head-actions"><button type="button" class="btn primary" id="myDayBrowse">Open Tasks</button><button type="button" class="btn" id="myDayBack">Back to board</button></div>
+        <div class="workspace-title"><div><h2 id="myDayTitle">Today's Plan</h2><p class="day-summary" id="myDaySummary" role="status"></p></div>
+          <div class="task-head-actions"><button type="button" class="btn primary" id="myDayBrowse">Task List</button><button type="button" class="btn" id="myDayBack">Back to board</button></div>
         </div>
         <div id="myDayList"></div>
       </div>
     </section>
     <section id="taskWidget" class="ui" aria-labelledby="widgetTitle" hidden>
       <div class="workspace-view">
-        <div class="workspace-title"><h2 id="widgetTitle">Tasks widget</h2><button type="button" class="btn" id="widgetCanvas">Back to board</button></div>
-        <div class="widget-controls"><label for="widgetBoard">Board</label><select id="widgetBoard" aria-label="Filter tasks by board"></select><button type="button" class="btn" id="widgetPin">Pin plan</button><button type="button" class="btn" id="widgetLink">Widget link</button></div>
-        <div class="widget-sheet"><div class="widget-head"><h3>Open tasks</h3><span id="widgetCount" aria-live="polite"></span></div><div id="widgetList"></div><button type="button" id="widgetCapture" class="btn primary">+ Quick capture</button></div>
+        <div class="workspace-title"><h2 id="widgetTitle">Phone Tasks</h2><button type="button" class="btn" id="widgetCanvas">Back to board</button></div>
+        <div class="widget-controls"><label for="widgetBoard">Board</label><select id="widgetBoard" aria-label="Filter tasks by board"></select><button type="button" class="btn" id="widgetPin">Pin for Phone</button><button type="button" class="btn" id="widgetLink">Phone Tasks Link</button></div>
+        <div class="widget-sheet"><div class="widget-head"><h3>Next tasks</h3><span id="widgetCount" aria-live="polite"></span></div><div id="widgetList"></div><button type="button" id="widgetCapture" class="btn primary">+ Capture to Inbox</button></div>
       </div>
     </section>
     <div id="viewport"><div id="paperLayer"></div><div id="farLayer"></div><div id="world">
@@ -1252,7 +1252,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     </div>
     <div class="ui panel" id="backlinks"></div>
     <div class="ui" id="topright">
-      <button class="iconbtn phone-only" id="btnPhoneTasks" type="button" title="Open Tasks" aria-label="Open Tasks" aria-controls="taskPanel" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 7 2 2 3-4M11 7h10M3 15l2 2 3-4M11 15h10"/></svg></button>
+      <button class="iconbtn phone-only" id="btnPhoneTasks" type="button" title="Task List" aria-label="Task List" aria-controls="taskPanel" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 7 2 2 3-4M11 7h10M3 15l2 2 3-4M11 15h10"/></svg></button>
       <button class="iconbtn" id="btnPalette" title="Command palette (Ctrl+P)"><svg viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg><span class="lbl">Commands</span></button>
       <button class="iconbtn" id="btnView" title="View options"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="lbl">View</span></button>
       <button class="iconbtn" id="btnHelp" title="Help (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2.2M12 17v.01"/></svg><span class="lbl">Help</span></button>
@@ -1279,9 +1279,9 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
       <div class="vrow"><span>Highlight branch when selected</span><button class="sw" data-view="spotlight"></button></div>
       <div class="vrow"><span>Smart connectors</span><button class="sw" data-view="smart"></button></div>
       <div class="vrow vact"><button data-view="present">▶ Present <small>Ctrl+Shift+F5</small></button></div>
-      <div class="vrow vact"><button data-view="outline">Board list</button></div>
-      <div class="vrow vact"><button data-view="table">Board table</button></div>
-      <div class="vrow vact"><button data-view="kanban">Kanban</button></div>
+      <div class="vrow vact"><button data-view="outline">Card List</button></div>
+      <div class="vrow vact"><button data-view="table">Card Table</button></div>
+      <div class="vrow vact"><button data-view="kanban">Kanban Board</button></div>
       <div class="vrow vact"><button data-view="calendar">Calendar</button></div>
     </div>
     <button id="exitFocus" title="Exit focus mode (\)">Exit focus</button>
@@ -1320,7 +1320,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
     <button id="presentExit" title="Exit presentation (Esc)">✕ Exit</button>
   </div>
   <aside id="taskPanel" aria-labelledby="taskTitle" hidden>
-    <div class="task-head"><h2 id="taskTitle">Open Tasks</h2><div class="task-head-actions"><button type="button" class="btn" id="taskMyDay">My Day</button><button type="button" class="btn" id="taskOpenCalendar">Calendar</button><button type="button" class="iconbtn" id="taskClose" aria-label="Close Open Tasks"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+    <div class="task-head"><h2 id="taskTitle">Task List</h2><div class="task-head-actions"><button type="button" class="btn" id="taskMyDay">Today's Plan</button><button type="button" class="btn" id="taskOpenCalendar">Task Calendar</button><button type="button" class="iconbtn" id="taskClose" aria-label="Close Task List"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
     <div class="task-scopes" role="group" aria-label="Task scope">
       <button type="button" class="btn" data-task-scope="all" aria-pressed="true">All boards</button>
       <button type="button" class="btn" data-task-scope="current" aria-pressed="false">Current board</button>
@@ -1338,7 +1338,7 @@ body.cost-open.outline-open #topright,body.cost-open.widget-open #topright,body.
 <div id="slashMenu"></div>
 <div id="iconPicker" role="dialog" aria-label="Board icon"></div>
 <div id="palette"><div id="paletteBox" role="dialog" aria-label="Command palette"><input id="paletteInput" type="text" placeholder="Type a command or board name…" autocomplete="off" spellcheck="false"><div id="paletteList"></div></div></div>
-<div id="graph"><div class="gtitle">Graph view</div><button class="btn gclose" id="graphClose">Close (Esc)</button><svg id="graphSvg"><g id="graphWorld"></g></svg></div>
+<div id="graph"><div class="gtitle">Board Map</div><button class="btn gclose" id="graphClose">Close (Esc)</button><svg id="graphSvg"><g id="graphWorld"></g></svg></div>
 <div id="menu"></div>
 <div id="modalBack"><div id="modal" role="dialog" aria-modal="true" aria-label="Kradan dialog"></div></div>
 
@@ -1777,7 +1777,7 @@ function updateStorageUi() {
   const chip = $('#storageChip');
   chip.classList.toggle('synced', store.mode === 'folder');
   chip.classList.toggle('warn', needs);
-  $('#storageText').textContent = store.mode === 'folder' ? `Saved to folder ${storageName()}` : needs ? `Reconnect folder ${storageName()}` : store.failed ? "Couldn't save in this browser \u2014 retrying" : 'Saved in browser';
+  chip.title = needs ? `Reconnect folder ${storageName()}` : store.failed ? "Couldn't save in this browser \u2014 retrying" : idleStatusText();
   if (!store.failed) setStatus(idleStatusText());
 }
 function showStorageMenu() {
@@ -1786,7 +1786,7 @@ function showStorageMenu() {
     items.push({label: store.mode === 'needs-permission' ? 'Reconnect folder' : store.mode === 'folder' ? 'Change folder' : 'Connect folder',
       fn: store.mode === 'needs-permission' ? reconnectFolder : connectFolder});
   }
-  items.push({label: 'Cloud sync', fn: showCloudSync}, {label: 'Export backup', fn: () => exportBackup()}, {label: 'Import backup', fn: () => $('#importFile').click()});
+  items.push({label: 'Cloud Sync', fn: showCloudSync}, {label: 'Export Backup', fn: () => exportBackup()}, {label: 'Import Backup', fn: () => $('#importFile').click()});
   showMenu($('#storageChip'), items, true);
 }
 
@@ -5264,7 +5264,7 @@ function showHelp() {
       <tr><td>Pinch with two fingers</td><td>Zoom in or out</td></tr>
       <tr><td>Tap a tool, then the board</td><td>Place a card or shape</td></tr>
       <tr><td>Tap a card, then Edit</td><td>Edit in a full-screen field. Tap Done to save.</td></tr>
-      <tr><td>Tap Open Tasks</td><td>Find and complete checklist items</td></tr>
+      <tr><td>Tap Task List</td><td>Find and complete checklist items</td></tr>
       <tr><td>Tap Commands</td><td>Find actions such as Undo, Add child card, and Search</td></tr>
     </table>`, [{label: 'Close', value: null, primary: true}]);
     return;
@@ -5277,8 +5277,8 @@ function showHelp() {
     ['Hand tool (H)', 'Drag with the left button to move the view; Esc or V goes back to Select'],
     ['https://\u2026 or www.\u2026', 'Web link, click to open'], ['"C:\\\u2026\\file.xlsx" (Explorer: Copy as path)', 'File or folder shortcut, click to open'], ['[name](link)', 'Link with your own name'], ['Ctrl+Enter', 'Open the first link in the selected card'],
     ['F (2+ nodes selected)', 'Wrap the selection in a frame'],
-    ['Ctrl+P', 'Command palette / quick switcher'], ['Ctrl+G', 'Graph view of linked boards'],
-    ['Ctrl+Shift+D', "Today's note (Daily folder)"], ['Shift+1', 'Fit all cards on screen'],
+    ['Ctrl+P', 'Command palette / quick switcher'], ['Ctrl+G', 'Board Map of linked boards'],
+    ['Ctrl+Shift+D', 'Daily Note'], ['Shift+1', 'Fit all cards on screen'],
     ['/ (while editing)', 'Slash menu: formats, shapes, colors, subcard, date'], ['[[ (while editing)', 'Autocomplete board names'],
     ['> text, ---', 'Callout, divider'],
     ['Drag empty space', 'Select several cards (Shift adds to the selection)'], ['Right-drag / wheel-drag / Space+drag', 'Pan'], ['Drag a card', 'Moves its whole branch (Alt = only that card)'], ['Mouse wheel / Ctrl+wheel / pinch', 'Zoom at the cursor (View menu: Scroll wheel = Pan to change, Input = Auto / Mouse / Touchpad)'], ['Touchpad two-finger swipe', 'Pan (Input = Auto detects the touchpad)'], ['Shift+wheel / Alt+wheel', 'Pan horizontally / vertically'],
@@ -5757,9 +5757,9 @@ $('#btnBack').addEventListener('click', goBackOrUp);
 $('#btnNew').addEventListener('click', () => showMenu($('#btnNew'), [
   {label: 'New board', fn: () => newBoard()},
   {label: 'New from template…', fn: openBoardTemplates},
-  {label: 'Quick capture…', fn: openQuickCapture},
+  {label: 'Capture to Inbox…', fn: openQuickCapture},
   {label: 'New folder', fn: () => newFolder(null)},
-  {label: "Today's note", hint: 'Ctrl+Shift+D', fn: openTodayNote},
+  {label: 'Daily Note', hint: 'Ctrl+Shift+D', fn: openTodayNote},
   {label: 'Import Markdown\u2026', fn: () => $('#mdImportFile').click()}
 ]));
 $('#storageChip').addEventListener('click', showStorageMenu);
@@ -5913,7 +5913,7 @@ async function syncCloudWorkspace(interactive = false) {
           await idbSet(cloudBackupKey, remote.payload);
           const revision = await service.saveWorkspace(userId, payload, remote.revision);
           if (revision) await idbSet(cloudLinkKey, {owner, revision, hash});
-          cloudSync.message = revision ? 'Synced with the cloud' : 'The cloud copy changed. Open Cloud sync to review it.';
+          cloudSync.message = revision ? 'Synced with the cloud' : 'The cloud copy changed. Open Cloud Sync to review it.';
         }
       }
     } else if (changedLocally) {
@@ -5924,7 +5924,7 @@ async function syncCloudWorkspace(interactive = false) {
       }
       const revision = await service.saveWorkspace(userId, payload, link?.revision ?? null);
       if (!revision) {
-        cloudSync.message = 'The cloud copy changed. Open Cloud sync to review it.';
+        cloudSync.message = 'The cloud copy changed. Open Cloud Sync to review it.';
       } else {
         await idbSet(cloudLinkKey, {owner, revision, hash});
         cloudSync.message = 'Synced with the cloud';
@@ -5942,7 +5942,7 @@ async function showCloudSync() {
   setPhoneDrawer(false);
   const service = window.KradanCloud;
   if (!service?.configured || !isSecureContext) {
-    await openModal('Cloud sync', '<p>Cloud sync needs a Supabase project and an HTTPS site.</p>', [{label: 'Close', value: null, primary: true}]);
+    await openModal('Cloud Sync', '<p>Cloud sync needs a Supabase project and an HTTPS site.</p>', [{label: 'Close', value: null, primary: true}]);
     return;
   }
   if (!tab.writer || store.mode !== 'browser' || store.dir) {
@@ -5973,7 +5973,7 @@ async function showCloudSync() {
     const actions = [{label: 'Close', value: null}, {label: 'Sign out', value: 'signout'}];
     if (backup) actions.push({label: 'Download local backup', value: 'backup'});
     actions.push({label: 'Sync now', value: 'sync', primary: true});
-    const choice = await openModal('Cloud sync', `<p>${escapeHtml(cloudSync.session.user.email || '')}</p><p>${escapeHtml(cloudSync.message || 'Use the same account on both devices.')}</p>`, actions);
+    const choice = await openModal('Cloud Sync', `<p>${escapeHtml(cloudSync.session.user.email || '')}</p><p>${escapeHtml(cloudSync.message || 'Use the same account on both devices.')}</p>`, actions);
     if (choice === 'sync') await syncCloudWorkspace(true);
     if (choice === 'backup') downloadBackup(backup);
     if (choice === 'signout' && !cloudSync.busy) {
@@ -6305,7 +6305,7 @@ async function openQuickCapture() {
   if (!board) return;
   if (!tab.writer) { readOnlyBlock(); return; }
   stopEdit(); stopPageEdit();
-  const result = openModal('Quick capture', '<textarea class="quick-note" aria-label="Note" placeholder="Write an idea or a checklist…" rows="4" maxlength="20000"></textarea>', editButtons('Save to Inbox'));
+  const result = openModal('Capture to Inbox', '<textarea class="quick-note" aria-label="Note" placeholder="Write an idea or a checklist…" rows="4" maxlength="20000"></textarea>', editButtons('Save to Inbox'));
   const input = $('#modal textarea');
   input.focus();
   if (await result !== 'save' || !tab.writer) return;
@@ -6385,7 +6385,8 @@ function renderBoardOutline() {
     const id = escapeHtml(node.id);
     return `<li class="workspace-row"><button class="workspace-card" type="button" data-card="${id}"><strong>${escapeHtml(title)}</strong>${detail ? `<small>${escapeHtml(clipTitle(stripMarkers(detail), 110))}</small>` : ''}</button>${inbox && writable ? `<button class="btn" type="button" data-move-card="${id}">Move</button>` : ''}</li>`;
   }).join('');
-  const markup = `<div class="workspace-view"><div class="workspace-title"><h2>${escapeHtml(board.name)}</h2><div class="widget-controls">${inbox && writable ? '<button type="button" class="btn primary" data-outline-action="capture">+ Quick capture</button>' : ''}<button type="button" class="btn" data-outline-action="table">Table</button><button type="button" class="btn" data-outline-action="canvas">Canvas</button></div></div>${rows ? `<ul class="workspace-list">${rows}</ul>` : '<p class="workspace-empty">No cards on this board.</p>'}</div>`;
+  const title = inbox ? `<h2>${escapeHtml(board.name)}</h2>` : `<div><p class="table-heading">${escapeHtml(board.name)}</p><h2>Card List</h2></div>`;
+  const markup = `<div class="workspace-view"><div class="workspace-title">${title}<div class="widget-controls">${inbox && writable ? '<button type="button" class="btn primary" data-outline-action="capture">+ Capture to Inbox</button>' : ''}<button type="button" class="btn" data-outline-action="table">Card Table</button><button type="button" class="btn" data-outline-action="canvas">Canvas</button></div></div>${rows ? `<ul class="workspace-list">${rows}</ul>` : '<p class="workspace-empty">No cards on this board.</p>'}</div>`;
   if (outlineMarkup !== markup) {
     outlineMarkup = markup;
     boardOutline.innerHTML = markup;
@@ -6504,7 +6505,7 @@ function taskRow(task, i, {date = false, boardName = false, planned = false} = {
     <button type="button" class="iconbtn task-done" data-task-index="${i}" aria-label="Complete ${label}" title="${tab.writer ? 'Complete task' : 'Read-only'}" ${readonly}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button>
     <button type="button" class="task-go" data-task-index="${i}"><span class="task-arrow" aria-hidden="true">↗</span>${label}<small>${escapeHtml(origin)}</small></button>
     ${date ? `<div class="task-actions"><button type="button" class="task-date${due && due < dateKey() ? ' overdue' : ''}" data-task-index="${i}" aria-label="Set due date for ${label}" ${readonly}>${due ? escapeHtml(dueLabel(due)) : 'Due date'}</button>
-      <button type="button" class="iconbtn task-pin" data-task-index="${i}" title="${planned ? 'Remove from My Day' : 'Add to My Day'}" aria-label="My Day for ${label}" aria-pressed="${planned}" ${readonly}>${planned ? '✓' : '+'}</button></div>` : ''}
+      <button type="button" class="iconbtn task-pin" data-task-index="${i}" title="${planned ? "Remove from Today's Plan" : "Add to Today's Plan"}" aria-label="Today's Plan for ${label}" aria-pressed="${planned}" ${readonly}>${planned ? '✓' : '+'}</button></div>` : ''}
   </div>`;
 }
 
@@ -6698,12 +6699,12 @@ function renderTaskWidget() {
   if (select.value !== widgetBoard) select.value = widgetBoard;
   const entries = unavailable ? [] : groupDatedTasks(collectOpenTasks(widgetBoard)).flatMap(group => group.tasks);
   widgetEntries = entries.slice(0, 3);
-  $('#widgetCount').textContent = String(entries.length);
+  $('#widgetCount').textContent = `${entries.length} open`;
   $('#widgetCapture').disabled = !tab.writer;
   const pinned = !!widgetBoard && widgetBoard === workspace.pinnedPlanId;
   $('#widgetPin').disabled = unavailable || !widgetBoard || !tab.writer;
   $('#widgetPin').setAttribute('aria-pressed', String(pinned));
-  $('#widgetPin').textContent = pinned ? 'Unpin plan' : 'Pin plan';
+  $('#widgetPin').textContent = pinned ? 'Unpin from Phone' : 'Pin for Phone';
   $('#widgetLink').disabled = unavailable;
   $('#widgetCanvas').textContent = widgetBoard && !unavailable ? 'Open board' : 'Back to board';
   const emptyMessage = unavailable ? 'This board is unavailable in this browser.' : 'No open tasks in this view.';
@@ -6753,8 +6754,8 @@ function openWidgetLink() {
   url.search = '?view=widget';
   if (canOpenWidgetBoard(widgetBoard)) url.searchParams.set('board', widgetBoard);
   url.hash = '';
-  const title = url.searchParams.has('board') ? `Widget link for ${boardPath(widgetBoard)}` : 'Tasks widget link';
-  openModal(title, `<p>This view opens on devices that have the board data.</p><input type="url" aria-label="Tasks widget link" readonly value="${escapeHtml(url.href)}" style="width:100%;font:inherit;padding:6px">`, [{label:'Close', value:null, primary:true}]);
+  const title = url.searchParams.has('board') ? `Phone Tasks Link for ${boardPath(widgetBoard)}` : 'Phone Tasks Link';
+  openModal(title, `<p>This view opens on devices that have the board data.</p><input type="url" aria-label="Phone Tasks Link" readonly value="${escapeHtml(url.href)}" style="width:100%;font:inherit;padding:6px">`, [{label:'Close', value:null, primary:true}]);
   const field = $('#modal input');
   field.focus(); field.select();
 }
@@ -6810,7 +6811,7 @@ function toggleMyDayTask(task) {
   if (position >= 0) {
     plan.entries.splice(position, 1);
     saveMyDay(plan);
-    toast('Removed from My Day');
+    toast("Removed from Today's Plan");
     return;
   }
   const sameSource = task.ref ? task.text.split('\n').filter(line => TASK_REF_RE.exec(line)?.[1] === task.ref).length : 0;
@@ -6820,7 +6821,7 @@ function toggleMyDayTask(task) {
   plan.entries.push(entry);
   plan.carry = plan.carry.filter(item => dayEntryKey(item) !== dayEntryKey(entry));
   saveMyDay(plan);
-  toastAction('Added to My Day', 'Open My Day', () => setMyDay(true), 4000);
+  toastAction("Added to Today's Plan", "Open Today's Plan", () => setMyDay(true), 4000);
 }
 
 function setMyDay(open) {
@@ -6874,14 +6875,14 @@ function renderMyDay() {
     return `<li class="workspace-row day-row${task?.done ? ' is-done' : ''}${task ? '' : ' is-missing'}">
       ${iconButton('toggle', i, `${task?.done ? 'Reopen' : 'Complete'} ${label}`, dayCheckbox(task?.done), !task)}
       <button type="button" class="workspace-card" data-day-action="open" data-day-index="${i}" ${task ? '' : 'disabled'}><strong>${title}</strong><small>${escapeHtml(detail)}</small></button>
-      <div class="day-actions">${iconButton('up', i, `Move ${label} up`, '↑', i === 0)}${iconButton('down', i, `Move ${label} down`, '↓', i === entries.length - 1)}${iconButton('remove', i, `Remove ${label} from My Day`, '×')}</div>
+      <div class="day-actions">${iconButton('up', i, `Move ${label} up`, '↑', i === 0)}${iconButton('down', i, `Move ${label} down`, '↓', i === entries.length - 1)}${iconButton('remove', i, `Remove ${label} from Today's Plan`, '×')}</div>
     </li>`;
   }).join('');
   const previous = carry.map(({entry, task}, i) => `<li class="workspace-row day-row carry-row${task ? '' : ' is-missing'}">
     <button type="button" class="workspace-card" data-day-action="open-carry" data-day-index="${i}" ${task ? '' : 'disabled'}><strong>${escapeHtml(task?.label || entry.label)}</strong><small>${escapeHtml(task ? task.boardName : 'Source unavailable')}</small></button>
     <div class="day-actions"><button type="button" class="btn" data-day-action="carry" data-day-index="${i}" ${task && !readonly ? '' : 'disabled'}>Add to today</button><button type="button" class="btn day-dismiss" data-day-action="dismiss" data-day-index="${i}" ${readonly ? 'disabled' : ''}>Dismiss</button></div>
   </li>`).join('');
-  const markup = (rows ? `<ol class="workspace-list">${rows}</ol>` : '<p class="workspace-empty">Choose what to work on from Open Tasks.</p>') +
+  const markup = (rows ? `<ol class="workspace-list">${rows}</ol>` : '<p class="workspace-empty">Choose what to work on from the Task List.</p>') +
     (previous ? `<section class="day-section"><h3>From previous days</h3><ul class="workspace-list">${previous}</ul></section>` : '');
   if (myDayMarkup !== markup) { myDayMarkup = markup; myDayList.innerHTML = markup; }
 }
@@ -7718,20 +7719,20 @@ function paletteCommands() {
     {label: 'New board', run: () => newBoard()},
     {label: 'New board from template', run: openBoardTemplates},
     {label: 'New folder', run: () => newFolder(null)},
-    {label: 'Quick capture to Inbox', run: openQuickCapture},
+    {label: 'Capture to Inbox', aliases: ['Quick capture', 'Quick capture to Inbox'], run: openQuickCapture},
     {label: 'Open Inbox', run: openInbox},
-    {label: 'My Day', run: () => setMyDay(true)},
-    ...(!isPageBoard() ? [{label: boardOutline.hidden ? 'Show board list' : 'Show canvas', run: () => setBoardOutline(boardOutline.hidden)}] : []),
-    ...(!isPageBoard() ? [{label:'Show board table', run:() => setBoardTable(true)}, {label:'Add custom field', run:() => { setBoardTable(true); editTableField(); }}] : []),
-    ...(!isPageBoard() ? [{label:'Show Kanban', run:() => setBoardKanban(true)}] : []),
+    {label: "Today's Plan", aliases: ['My Day'], run: () => setMyDay(true)},
+    ...(!isPageBoard() ? [{label: boardOutline.hidden ? 'Card List' : 'Show Canvas', aliases: boardOutline.hidden ? ['Board list', 'Show board list', 'Outline'] : [], run: () => setBoardOutline(boardOutline.hidden)}] : []),
+    ...(!isPageBoard() ? [{label:'Card Table', aliases:['Board table', 'Show board table'], run:() => setBoardTable(true)}, {label:'Add custom field', run:() => { setBoardTable(true); editTableField(); }}] : []),
+    ...(!isPageBoard() ? [{label:'Kanban Board', aliases:['Show Kanban'], run:() => setBoardKanban(true)}] : []),
     ...(board && !isPageBoard() ? tableData(board).views.map(view => ({label:`Open table view · ${view.name}`, run:() => { selectTableView(view.id); setBoardTable(true); renderBoardTable(); }})) : []),
-    {label: "Today's note", shortcut: 'Ctrl+Shift+D', run: openTodayNote},
-    {label: 'Open graph view', shortcut: 'Ctrl+G', run: openGraph},
+    {label: 'Daily Note', aliases: ["Today's note"], shortcut: 'Ctrl+Shift+D', run: openTodayNote},
+    {label: 'Board Map', aliases: ['Graph view', 'Open graph view'], shortcut: 'Ctrl+G', run: openGraph},
     {label: 'Show backlinks', run: toggleBacklinks},
-    {label: 'Open Tasks', run: () => setOpenTasks(true)},
-    {label: 'Open task calendar', run: () => setTaskCalendar(true)},
-    {label: 'Open Tasks widget', run: () => setTaskWidget(true)},
-    {label: 'Tasks widget link', run: openWidgetLink},
+    {label: 'Task List', aliases: ['Open Tasks'], run: () => setOpenTasks(true)},
+    {label: 'Task Calendar', aliases: ['Open task calendar'], run: () => setTaskCalendar(true)},
+    {label: 'Phone Tasks', aliases: ['Open Tasks widget', 'Tasks widget'], run: () => setTaskWidget(true)},
+    {label: 'Phone Tasks Link', aliases: ['Tasks widget link'], run: openWidgetLink},
     {label: 'Install Kradan', run: installKradan},
     ...(phoneLayout.matches && board?.costMode ? [{label: 'Show cost summary', run: () => { costPanelOpen.set(board.id, true); refreshCostUi(); }}] : []),
     ...(phoneLayout.matches && selection.size === 1 && !selectedEdgeId ? [
@@ -7773,8 +7774,9 @@ function paletteCommands() {
     ...BACKGROUNDS.map(k => ({label: `Background: ${k[0].toUpperCase() + k.slice(1)}`, run: () => setBackground(k)})),
     {label: 'Add frame', shortcut: 'F', run: addFrameCommand},
     ...tools.map(([label, t, key]) => ({label: `Tool: ${label}`, shortcut: key, run: () => setTool(t)})),
-    {label: 'Export backup', run: exportBackup},
-    {label: 'Import backup', run: () => $('#importFile').click()},
+    {label: 'Cloud Sync', run: showCloudSync},
+    {label: 'Export Backup', run: exportBackup},
+    {label: 'Import Backup', run: () => $('#importFile').click()},
     {label: 'Import Markdown\u2026', run: () => $('#mdImportFile').click()},
     ...(folderApiAvailable ? [{label: 'Connect folder', run: connectFolder}] : []),
     {label: 'Toggle favorite', run: () => toggleFavorite()},
@@ -7784,8 +7786,12 @@ function paletteCommands() {
 }
 function renderPalette() {
   const q = paletteInput.value.trim().toLowerCase();
-  const commands = paletteCommands().filter(c => c.label.toLowerCase().includes(q))
-    .map(c => ({label: c.label, shortcut: c.shortcut, run: c.run}));
+  const commands = paletteCommands().flatMap(command => {
+    const names = [command.label, ...(command.aliases || [])].map(name => name.toLowerCase());
+    if (!names.some(name => name.includes(q))) return [];
+    const exact = names[0] === q ? 2 : names.includes(q) ? 1 : 0;
+    return [{label: command.label, shortcut: command.shortcut, run: command.run, exact}];
+  });
   const boardRows = userBoardMetas().sort(byName).map(m => ({
     label: `Board: ${boardIcon(m)} ${m.name}`, sub: folderPath(m.folderId).join(' / '), run: () => openBoard(m.id, {pushBack: true})
   })).filter(r => r.label.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
@@ -7802,7 +7808,7 @@ function renderPalette() {
     commonRows.forEach(c => used.add(c.label));
     const rest = commands.filter(c => !used.has(c.label)).sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group) || (RARE.includes(x.label) ? 1 : 0) - (RARE.includes(y.label) ? 1 : 0));
     commands.length = 0; commands.push(...recentRows, ...commonRows, ...rest);
-  } else commands.sort((x, y) => (recent.includes(y.label) ? 1 : 0) - (recent.includes(x.label) ? 1 : 0));
+  } else commands.sort((x, y) => y.exact - x.exact || (recent.includes(y.label) ? 1 : 0) - (recent.includes(x.label) ? 1 : 0));
   boardRows.forEach(r => { r.group = 'Boards'; });
   paletteRows = commands.concat(boardRows).slice(0, 60);
   paletteIndex = clamp(paletteIndex, 0, Math.max(0, paletteRows.length - 1));
